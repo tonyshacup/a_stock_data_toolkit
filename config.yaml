@@ -1,0 +1,40 @@
+base_dir: /Users/tony/a_stock_data_toolkit
+cache:
+  enabled: true
+  max_size: 1000
+  ttl: 3600
+data_dir: data
+data_sources:
+  market:
+    fallback: tencent
+    primary: mootdx
+  northbound:
+    primary: hsgt
+  sector_fund:
+    primary: eastmoney
+em_max_retries: 3
+em_min_interval: 1.5
+em_timeout: 15
+logs_dir: logs
+max_daily_files: 120
+monitoring:
+  alert_threshold:
+    error_rate: 0.05
+    response_time: 5000
+  enabled: true
+  log_level: INFO
+reports_dir: reports
+retention_days: 90
+test:
+  value: 123
+update_times:
+  enhanced: '16:30'
+  financials: '20:00'
+  market: '15:30'
+  northbound: '16:00'
+  sector_fund: '15:35'
+user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
+web:
+  debug: false
+  host: 0.0.0.0
+  port: 8000

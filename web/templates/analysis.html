@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-calculator"></i> 分析工具</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-percent"></i> 股票代码
+            </div>
+            <div class="card-body">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="stockCode" placeholder="请输入股票代码（如：000001）">
+                    <button class="btn btn-primary" onclick="analyzeStock()">
+                        <i class="bi bi-search"></i> 分析
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 分析类型
+            </div>
+            <div class="card-body">
+                <div class="btn-group w-100" role="group">
+                    <button type="button" class="btn btn-outline-primary active" id="valuationTab" onclick="switchAnalysis('valuation')">
+                        估值分析
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="technicalTab" onclick="switchAnalysis('technical')">
+                        技术分析
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4" id="analysisResults" style="display: none;">
+    <!-- 估值分析 -->
+    <div class="col-12" id="valuationAnalysis">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-percent"></i> 估值分析
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 id="peRatio" class="text-primary">-</h3>
+                            <small>市盈率(PE)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 id="pbRatio" class="text-info">-</h3>
+                            <small>市净率(PB)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 id="pegRatio" class="text-warning">-</h3>
+                            <small>PEG比率</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 id="peDigestion" class="text-success">-</h3>
+                            <small>PE消化天数</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="text-center">
+                            <h4 id="valuationStatus" class="text-primary">-</h4>
+                            <small>估值状态</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <h5>投资建议</h5>
+                        <p id="investmentAdvice" class="text-muted">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 技术分析 -->
+    <div class="col-12" id="technicalAnalysis" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> 技术分析
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>移动平均线</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>MA5</th>
+                                        <th>MA10</th>
+                                        <th>MA20</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="ma5" class="text-primary">-</td>
+                                        <td id="ma10" class="text-info">-</td>
+                                        <td id="ma20" class="text-warning">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>支撑阻力位</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>支撑位</th>
+                                        <th>阻力位</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="supportLevel" class="text-success">-</td>
+                                        <td id="resistanceLevel" class="text-danger">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>技术指标</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>RSI</th>
+                                        <th>MACD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="rsi" class="text-primary">-</td>
+                                        <td id="macd" class="text-info">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>交易信号</h5>
+                        <div class="alert alert-info" id="tradingSignal">
+                            <i class="bi bi-info-circle"></i> <span id="signalText">等待分析...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4" id="analysisError" style="display: none;">
+    <div class="col-12">
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> <span id="errorMessage">分析失败，请检查股票代码</span>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-history"></i> 分析历史
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="analysisHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>股票代码</th>
+                                <th>分析类型</th>
+                                <th>分析结果</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center">暂无历史记录</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 切换分析类型
+    function switchAnalysis(type) {
+        // 更新标签页状态
+        document.getElementById('valuationTab').classList.toggle('active', type === 'valuation');
+        document.getElementById('technicalTab').classList.toggle('active', type === 'technical');
+
+        // 显示/隐藏分析结果
+        document.getElementById('valuationAnalysis').style.display = type === 'valuation' ? 'block' : 'none';
+        document.getElementById('technicalAnalysis').style.display = type === 'technical' ? 'block' : 'none';
+    }
+
+    // 分析股票
+    function analyzeStock() {
+        const stockCode = document.getElementById('stockCode').value.trim();
+        if (!stockCode) {
+            showError('请输入股票代码');
+            return;
+        }
+
+        // 隐藏错误信息，显示加载状态
+        document.getElementById('analysisError').style.display = 'none';
+        document.getElementById('analysisResults').style.display = 'none';
+
+        // 获取当前激活的分析类型
+        const activeTab = document.querySelector('.btn-outline-primary.active').id;
+        const analysisType = activeTab.replace('Tab', '');
+
+        // 调用API获取分析数据
+        loadApiData(`/api/v1/analysis/${analysisType}/${stockCode}`, function(data) {
+            if (data && !data.error) {
+                displayAnalysisResult(data, analysisType);
+                addToHistory(stockCode, analysisType, data);
+            } else {
+                showError(data?.error || '分析失败，请重试');
+            }
+        });
+    }
+
+    // 显示分析结果
+    function displayAnalysisResult(data, type) {
+        document.getElementById('analysisResults').style.display = 'block';
+
+        if (type === 'valuation') {
+            // 显示估值分析结果
+            document.getElementById('peRatio').textContent = data.pe_ratio || '-';
+            document.getElementById('pbRatio').textContent = data.pb_ratio || '-';
+            document.getElementById('pegRatio').textContent = data.peg_ratio || '-';
+            document.getElementById('peDigestion').textContent = data.pe_digestion_days ?
+                data.pe_digestion_days + '天' : '-';
+            document.getElementById('valuationStatus').textContent = data.valuation_status || '-';
+            document.getElementById('investmentAdvice').textContent = data.recommendation || '-';
+        } else if (type === 'technical') {
+            // 显示技术分析结果
+            document.getElementById('ma5').textContent = data.ma5 ? data.ma5.toFixed(2) : '-';
+            document.getElementById('ma10').textContent = data.ma10 ? data.ma10.toFixed(2) : '-';
+            document.getElementById('ma20').textContent = data.ma20 ? data.ma20.toFixed(2) : '-';
+            document.getElementById('supportLevel').textContent = data.support_level ?
+                data.support_level.toFixed(2) : '-';
+            document.getElementById('resistanceLevel').textContent = data.resistance_level ?
+                data.resistance_level.toFixed(2) : '-';
+            document.getElementById('rsi').textContent = data.rsi || '-';
+            document.getElementById('macd').textContent = data.macd || '-';
+
+            // 更新交易信号
+            const signalElement = document.getElementById('tradingSignal');
+            const signalText = data.recommendation;
+            signalElement.className = 'alert ' +
+                (signalText === '买入' ? 'alert-success' :
+                 signalText === '卖出' ? 'alert-danger' : 'alert-warning');
+            document.getElementById('signalText').textContent = signalText;
+        }
+    }
+
+    // 显示错误信息
+    function showError(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('analysisError').style.display = 'block';
+        document.getElementById('analysisResults').style.display = 'none';
+    }
+
+    // 添加到历史记录
+    function addToHistory(stockCode, type, data) {
+        const tbody = document.getElementById('analysisHistoryTable').getElementsByTagName('tbody')[0];
+
+        // 检查是否已经有"暂无历史记录"的行
+        if (tbody.children.length === 1 && tbody.children[0].children.length === 1) {
+            tbody.innerHTML = '';
+        }
+
+        const row = document.createElement('tr');
+        const now = new Date();
+        const timeString = now.toLocaleString('zh-CN');
+        const typeText = type === 'valuation' ? '估值分析' : '技术分析';
+        const resultText = type === 'valuation' ?
+            `估值:${data.valuation_status || '-'}, 建议:${data.recommendation || '-'}` :
+            `信号:${data.recommendation || '-'}`;
+
+        row.innerHTML = `
+            <td>${timeString}</td>
+            <td>${stockCode}</td>
+            <td>${typeText}</td>
+            <td>${resultText}</td>
+        `;
+
+        tbody.insertBefore(row, tbody.firstChild);
+
+        // 只保留最近10条记录
+        while (tbody.children.length > 10) {
+            tbody.removeChild(tbody.lastChild);
+        }
+    }
+
+    // 监听回车键
+    document.getElementById('stockCode').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            analyzeStock();
+        }
+    });
+</script>
+{% endblock %}

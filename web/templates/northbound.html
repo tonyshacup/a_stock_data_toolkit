@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-globe"></i> 北向资金</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> 北向资金走势
+                <button class="btn btn-sm btn-primary float-end" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                </button>
+            </div>
+            <div class="card-body">
+                <canvas id="northboundTrendChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 今日数据
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="text-center">
+                            <h4 id="todayInflow" class="stock-up">-</h4>
+                            <small>今日净流入</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <h4 id="cumulativeInflow" class="stock-up">-</h4>
+                            <small>累计净流入</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="text-center">
+                            <h5 id="stocksCount" class="text-primary">-</h5>
+                            <small>持股股票数量</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-table"></i> 北向资金明细
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="northboundTable">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>净流入</th>
+                                <th>累计净流入</th>
+                                <th>持股数量</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function refreshData() {
+        location.reload();
+    }
+
+    function loadNorthboundData() {
+        // 获取最新数据
+        loadApiData('/api/v1/northbound/latest', function(latestData) {
+            if (latestData) {
+                document.getElementById('todayInflow').textContent =
+                    (latestData.net_inflow || 0).toFixed(2) + ' 亿';
+                document.getElementById('cumulativeInflow').textContent =
+                    (latestData.cumulative_inflow || 0).toFixed(2) + ' 亿';
+                document.getElementById('stocksCount').textContent =
+                    latestData.stocks_count || 0;
+            }
+        });
+
+        // 获取历史数据（这里模拟数据，实际应该从数据库获取）
+        // 模拟最近7天的数据
+        const mockData = [
+            { date: '2026-06-29', net_inflow: 45.2, cumulative_inflow: 12580.5, stocks_count: 2341 },
+            { date: '2026-06-28', net_inflow: -12.3, cumulative_inflow: 12535.3, stocks_count: 2340 },
+            { date: '2026-06-27', net_inflow: 67.8, cumulative_inflow: 12547.6, stocks_count: 2342 },
+            { date: '2026-06-26', net_inflow: 23.4, cumulative_inflow: 12479.8, stocks_count: 2341 },
+            { date: '2026-06-25', net_inflow: -5.6, cumulative_inflow: 12456.4, stocks_count: 2339 },
+            { date: '2026-06-24', net_inflow: 89.2, cumulative_inflow: 12462.0, stocks_count: 2340 },
+            { date: '2026-06-23', net_inflow: 34.7, cumulative_inflow: 12372.8, stocks_count: 2338 }
+        ];
+
+        const tbody = document.getElementById('northboundTable').getElementsByTagName('tbody')[0];
+        tbody.innerHTML = '';
+
+        mockData.forEach(item => {
+            const row = document.createElement('tr');
+            const inflowClass = item.net_inflow > 0 ? 'stock-up' :
+                               item.net_inflow < 0 ? 'stock-down' : '';
+            const inflowIcon = item.net_inflow > 0 ? '↑' :
+                              item.net_inflow < 0 ? '↓' : '→';
+            const status = item.net_inflow > 50 ? '大额流入' :
+                          item.net_inflow < -50 ? '大额流出' :
+                          item.net_inflow > 0 ? '流入' : '流出';
+
+            row.innerHTML = `
+                <td>${item.date}</td>
+                <td class="${inflowClass}">
+                    ${inflowIcon} ${item.net_inflow.toFixed(2)} 亿
+                </td>
+                <td>${item.cumulative_inflow.toFixed(2)} 亿</td>
+                <td>${item.stocks_count}</td>
+                <td><span class="badge ${inflowClass.replace('text-', 'bg-')}">${status}</span></td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        // 绘制走势图
+        drawNorthboundChart(mockData);
+    }
+
+    function drawNorthboundChart(data) {
+        const ctx = document.getElementById('northboundTrendChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(item => item.date.substring(5)), // 只显示月-日
+                datasets: [{
+                    label: '净流入',
+                    data: data.map(item => item.net_inflow),
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.1
+                }, {
+                    label: '累计净流入',
+                    data: data.map(item => item.cumulative_inflow),
+                    borderColor: 'rgb(34, 197, 94)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    tension: 0.1,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: '净流入(亿元)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: '累计净流入(亿元)'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadNorthboundData);
+</script>
+{% endblock %}

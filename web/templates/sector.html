@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-currency-exchange"></i> 板块资金流向</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart"></i> 板块资金流向图
+                <button class="btn btn-sm btn-primary float-end" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                </button>
+            </div>
+            <div class="card-body">
+                <canvas id="sectorFundChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 统计信息
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>板块总数:</strong> <span id="totalSectors">-</span>
+                </div>
+                <div class="mb-3">
+                    <strong>净流入板块:</strong> <span id="netInflowSectors" class="stock-up">-</span>
+                </div>
+                <div class="mb-3">
+                    <strong>净流出板块:</strong> <span id="netOutflowSectors" class="stock-down">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-table"></i> 板块资金明细
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="sectorTable">
+                        <thead>
+                            <tr>
+                                <th>板块名称</th>
+                                <th>净流入</th>
+                                <th>股票数量</th>
+                                <th>平均涨跌幅</th>
+                                <th>资金强度</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function refreshData() {
+        location.reload();
+    }
+
+    function loadSectorData() {
+        loadApiData('/api/v1/sector/fund', function(data) {
+            const tbody = document.getElementById('sectorTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            if (data && data.length > 0) {
+                let totalSectors = data.length;
+                let netInflowCount = 0;
+                let netOutflowCount = 0;
+
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const netInflow = parseFloat(item.net_inflow || 0);
+                    const inflowClass = netInflow > 0 ? 'stock-up' :
+                                       netInflow < 0 ? 'stock-down' : '';
+                    const inflowIcon = netInflow > 0 ? '↑' :
+                                      netInflow < 0 ? '↓' : '→';
+
+                    // 计算资金强度
+                    const strength = Math.abs(netInflow / (item.stocks_count || 1));
+
+                    row.innerHTML = `
+                        <td>${item.sector}</td>
+                        <td class="${inflowClass}">
+                            ${inflowIcon} ${netInflow.toFixed(2)}亿
+                        </td>
+                        <td>${item.stocks_count || 0}</td>
+                        <td>${item.avg_change_pct?.toFixed(2) || '0.00'}%</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar ${strength > 5 ? 'bg-success' : strength > 2 ? 'bg-warning' : 'bg-secondary'}"
+                                     style="width: ${Math.min(strength * 10, 100)}%">
+                                    ${strength.toFixed(1)}
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+
+                    // 统计净流入流出
+                    if (netInflow > 0) netInflowCount++;
+                    else if (netInflow < 0) netOutflowCount++;
+                });
+
+                // 更新统计信息
+                document.getElementById('totalSectors').textContent = totalSectors;
+                document.getElementById('netInflowSectors').textContent = netInflowCount;
+                document.getElementById('netOutflowSectors').textContent = netOutflowCount;
+
+                // 绘制图表
+                drawSectorChart(data);
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">暂无数据</td></tr>';
+            }
+        });
+    }
+
+    function drawSectorChart(data) {
+        const ctx = document.getElementById('sectorFundChart').getContext('2d');
+
+        // 取前10个板块
+        const top10 = data.slice(0, 10);
+        const labels = top10.map(item => item.sector);
+        const inflows = top10.map(item => parseFloat(item.net_inflow || 0));
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '净流入(亿元)',
+                    data: inflows,
+                    backgroundColor: inflows.map(inflow =>
+                        inflow > 0 ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)'
+                    ),
+                    borderColor: inflows.map(inflow =>
+                        inflow > 0 ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)'
+                    ),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '净流入(亿元)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSectorData);
+</script>
+{% endblock %}

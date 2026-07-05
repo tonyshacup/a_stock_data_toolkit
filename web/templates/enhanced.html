@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-star"></i> 增强数据</h2>
+    </div>
+</div>
+
+<!-- 标签页 -->
+<ul class="nav nav-tabs" id="enhancedTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="dragon-tiger-tab" data-bs-toggle="tab" data-bs-target="#dragon-tiger" type="button">
+            <i class="bi bi-trophy"></i> 龙虎榜
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="zhangting-tab" data-bs-toggle="tab" data-bs-target="#zhangting" type="button">
+            <i class="bi bi-lightning"></i> 涨停板
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="fund-flow-tab" data-bs-toggle="tab" data-bs-target="#fund-flow" type="button">
+            <i class="bi bi-cash-stack"></i> 个股资金流
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">
+            <i class="bi bi-file-text"></i> 研报数据
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content mt-3" id="enhancedTabsContent">
+    <!-- 龙虎榜 -->
+    <div class="tab-pane fade show active" id="dragon-tiger" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-trophy"></i> 今日龙虎榜
+                        <button class="btn btn-sm btn-primary float-end" onclick="refreshDragonTiger()">
+                            <i class="bi bi-arrow-clockwise"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="dragonTigerTable">
+                                <thead>
+                                    <tr>
+                                        <th>股票名称</th>
+                                        <th>营业部名称</th>
+                                        <th>买入额</th>
+                                        <th>卖出额</th>
+                                        <th>净买入额</th>
+                                        <th>营业部类型</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">加载中...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 涨停板 -->
+    <div class="tab-pane fade" id="zhangting" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-lightning"></i> 今日涨停板
+                        <button class="btn btn-sm btn-primary float-end" onclick="refreshZhangting()">
+                            <i class="bi bi-arrow-clockwise"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="zhangtingTable">
+                                <thead>
+                                    <tr>
+                                        <th>股票名称</th>
+                                        <th>涨幅</th>
+                                        <th>换手率</th>
+                                        <th>成交额</th>
+                                        <th>所属板块</th>
+                                        <th>封单金额</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">加载中...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个股资金流 -->
+    <div class="tab-pane fade" id="fund-flow" role="tabpanel">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-cash-stack"></i> 主力资金动向
+                        <button class="btn btn-sm btn-primary float-end" onclick="refreshFundFlow()">
+                            <i class="bi bi-arrow-clockwise"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="fundFlowTable">
+                                <thead>
+                                    <tr>
+                                        <th>股票名称</th>
+                                        <th>主力净买入</th>
+                                        <th>散户净买入</th>
+                                        <th>总成交额</th>
+                                        <th>资金强度</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">加载中...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-info-circle"></i> 资金统计
+                    </div>
+                    <div class="card-body">
+                        <div id="fundFlowStats">
+                            <div class="mb-3">
+                                <strong>统计中...</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 研报数据 -->
+    <div class="tab-pane fade" id="reports" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-file-text"></i> 最新研报
+                        <button class="btn btn-sm btn-primary float-end" onclick="refreshReports()">
+                            <i class="bi bi-arrow-clockwise"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="reportsTable">
+                                <thead>
+                                    <tr>
+                                        <th>股票名称</th>
+                                        <th>券商</th>
+                                        <th>评级</th>
+                                        <th>目标价</th>
+                                        <th>分析师</th>
+                                        <th>研报日期</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">加载中...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 龙虎榜数据加载
+    function loadDragonTigerData() {
+        loadApiData('/api/v1/enhanced/dragon-tiger', function(data) {
+            const tbody = document.getElementById('dragonTigerTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const netBuyAmount = parseFloat(item.net_buy_amount || 0);
+                    const buyAmount = parseFloat(item.buy_amount || 0);
+                    const sellAmount = parseFloat(item.sell_amount || 0);
+
+                    row.innerHTML = `
+                        <td>${item.stock_name}</td>
+                        <td>${item.entrust_name}</td>
+                        <td>¥${buyAmount.toLocaleString()}</td>
+                        <td>¥${sellAmount.toLocaleString()}</td>
+                        <td class="${netBuyAmount > 0 ? 'stock-up' : 'stock-down'}">
+                            ¥${netBuyAmount.toLocaleString()}
+                        </td>
+                        <td>${item.entrust_type_name || '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">暂无数据</td></tr>';
+            }
+        });
+    }
+
+    // 涨停板数据加载
+    function loadZhangtingData() {
+        loadApiData('/api/v1/enhanced/zhangting', function(data) {
+            const tbody = document.getElementById('zhangtingTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const limitPct = parseFloat(item.limit_pct || 0);
+
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td class="stock-up">+${limitPct}%</td>
+                        <td>${item.turnover_rate?.toFixed(2) || '0.00'}%</td>
+                        <td>${(item.amount / 100000000).toFixed(2)}亿</td>
+                        <td>${item.sector || '-'}</td>
+                        <td>${item.order_amount ? (item.order_amount / 100000000).toFixed(2) + '亿' : '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">暂无数据</td></tr>';
+            }
+        });
+    }
+
+    // 个股资金流数据加载
+    function loadFundFlowData() {
+        loadApiData('/api/v1/enhanced/fund-flow?limit=20', function(data) {
+            const tbody = document.getElementById('fundFlowTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            if (data && data.length > 0) {
+                let totalMainNetBuy = 0;
+                let totalRetailNetBuy = 0;
+                let totalAmount = 0;
+
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const mainNetBuy = parseFloat(item.main_net_buy || 0);
+                    const retailNetBuy = parseFloat(item.retail_net_buy || 0);
+                    const amount = parseFloat(item.total_amount || 0);
+
+                    totalMainNetBuy += mainNetBuy;
+                    totalRetailNetBuy += retailNetBuy;
+                    totalAmount += amount;
+
+                    row.innerHTML = `
+                        <td>${item.stock_name}</td>
+                        <td class="${mainNetBuy > 0 ? 'stock-up' : 'stock-down'}">
+                            ${mainNetBuy > 0 ? '↑' : '↓'} ${Math.abs(mainNetBuy).toFixed(2)}亿
+                        </td>
+                        <td class="${retailNetBuy > 0 ? 'stock-up' : 'stock-down'}">
+                            ${retailNetBuy > 0 ? '↑' : '↓'} ${Math.abs(retailNetBuy).toFixed(2)}亿
+                        </td>
+                        <td>${(amount / 100000000).toFixed(2)}亿</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar ${Math.abs(mainNetBuy) > 5 ? 'bg-success' : 'bg-secondary'}"
+                                     style="width: ${Math.min(Math.abs(mainNetBuy) * 2, 100)}%">
+                                    ${Math.abs(mainNetBuy).toFixed(1)}
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // 更新统计信息
+                document.getElementById('fundFlowStats').innerHTML = `
+                    <div class="mb-3">
+                        <strong>主力净买入:</strong>
+                        <span class="${totalMainNetBuy > 0 ? 'stock-up' : 'stock-down'}">
+                            ${totalMainNetBuy.toFixed(2)}亿
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>散户净买入:</strong>
+                        <span class="${totalRetailNetBuy > 0 ? 'stock-up' : 'stock-down'}">
+                            ${totalRetailNetBuy.toFixed(2)}亿
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>总成交额:</strong> ${(totalAmount / 100000000).toFixed(2)}亿
+                    </div>
+                    <div class="mb-3">
+                        <strong>统计股票数:</strong> ${data.length}
+                    </div>
+                `;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">暂无数据</td></tr>';
+            }
+        });
+    }
+
+    // 研报数据加载
+    function loadReportsData() {
+        loadApiData('/api/v1/enhanced/reports?limit=20', function(data) {
+            const tbody = document.getElementById('reportsTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const rating = item.rating || '未评级';
+                    const ratingClass = rating === '买入' ? 'stock-up' :
+                                      rating === '增持' || rating === '推荐' ? 'text-warning' :
+                                      rating === '中性' || rating === '持有' ? 'text-info' :
+                                      rating === '减持' || rating === '卖出' ? 'stock-down' : '';
+
+                    row.innerHTML = `
+                        <td>${item.stock_name}</td>
+                        <td>${item.broker || '-'}</td>
+                        <td><span class="${ratingClass}">${rating}</span></td>
+                        <td>${item.target_price ? '¥' + item.target_price : '-'}</td>
+                        <td>${item.analyst || '-'}</td>
+                        <td>${item.report_date || '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">暂无数据</td></tr>';
+            }
+        });
+    }
+
+    // 刷新函数
+    function refreshDragonTiger() {
+        loadDragonTigerData();
+    }
+
+    function refreshZhangting() {
+        loadZhangtingData();
+    }
+
+    function refreshFundFlow() {
+        loadFundFlowData();
+    }
+
+    function refreshReports() {
+        loadReportsData();
+    }
+
+    // 标签页切换事件
+    document.addEventListener('DOMContentLoaded', function() {
+        // 龙虎榜标签页
+        document.getElementById('dragon-tiger-tab').addEventListener('shown.bs.tab', function() {
+            loadDragonTigerData();
+        });
+
+        // 涨停板标签页
+        document.getElementById('zhangting-tab').addEventListener('shown.bs.tab', function() {
+            loadZhangtingData();
+        });
+
+        // 个股资金流标签页
+        document.getElementById('fund-flow-tab').addEventListener('shown.bs.tab', function() {
+            loadFundFlowData();
+        });
+
+        // 研报数据标签页
+        document.getElementById('reports-tab').addEventListener('shown.bs.tab', function() {
+            loadReportsData();
+        });
+
+        // 默认加载龙虎榜数据
+        loadDragonTigerData();
+    });
+</script>
+{% endblock %}
